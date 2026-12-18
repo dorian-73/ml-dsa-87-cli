@@ -5,7 +5,7 @@ use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 
 #[derive(Parser)]
-#[command(name = "ml-dsa-87-cli", about = "Minimal ML-DSA-87 CLI")]
+#[command(name = "ml-dsa-87-cli", about = "Minimal ML-DSA-87 CLI", version)]
 struct Cli {
     #[command(subcommand)]
     command: Command,
