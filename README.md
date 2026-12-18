@@ -14,19 +14,19 @@ cargo test
 Generate a keypair (defaults: `secret.seed` and `public.key` in the current directory):
 
 ```sh
-ml-dsa-87-pq-sign generate-keypair
+ml-dsa-87-cli generate-keypair
 ```
 
 Sign a message file using the seed:
 
 ```sh
-ml-dsa-87-pq-sign sign --secret secret.seed --message message.txt --signature message.sig
+ml-dsa-87-cli sign --secret secret.seed --message message.txt --signature message.sig
 ```
 
 Verify the signature against the public key and the exact message bytes:
 
 ```sh
-ml-dsa-87-pq-sign verify --public public.key --message message.txt --signature message.sig
+ml-dsa-87-cli verify --public public.key --message message.txt --signature message.sig
 ```
 
 ## File formats and handling
