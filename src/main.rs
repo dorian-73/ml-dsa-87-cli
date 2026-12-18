@@ -7,11 +7,13 @@ use ml_dsa::{
 use std::{fs, path::PathBuf};
 
 #[derive(Parser)]
-#[command(name = "ml-dsa-87-pq-sign", about = "Minimal ML-DSA-87 signing CLI")]
+#[command(name = "ml-dsa-87-cli", about = "Minimal ML-DSA-87 CLI")]
 struct Cli {
     #[command(subcommand)]
     command: Command,
 }
+
+
 
 #[derive(Subcommand)]
 enum Command {
