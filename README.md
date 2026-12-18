@@ -1,29 +1,15 @@
-# ML-DSA-87 PQ Sign CLI
+# ML-DSA-87 CLI
 
-A small command-line utility to generate ML-DSA-87 keys, sign files, and verify signatures. It is an early `0.1.0` release and should be treated as experimental.
+Lightweight command-line utility to generate ML-DSA-87 keys, sign files, and verify signatures.
 
-## Requirements
+## Usage
 
-- Rust 1.85 or newer (edition 2024)
-- Cargo
-
-## Build and test
+Build:
 
 ```sh
 cargo build --release
 cargo test
 ```
-
-The executable is `ml-dsa-87-pq-sign` (or `target/release/ml-dsa-87-pq-sign` when built from source). Get command-specific help with:
-
-```sh
-ml-dsa-87-pq-sign --help
-ml-dsa-87-pq-sign generate-keypair --help
-ml-dsa-87-pq-sign sign --help
-ml-dsa-87-pq-sign verify --help
-```
-
-## Usage
 
 Generate a keypair (defaults: `secret.seed` and `public.key` in the current directory):
 
@@ -31,25 +17,17 @@ Generate a keypair (defaults: `secret.seed` and `public.key` in the current dire
 ml-dsa-87-pq-sign generate-keypair
 ```
 
-Sign a message file using the seed and write `message.sig`:
+Sign a message file using the seed:
 
 ```sh
-ml-dsa-87-pq-sign sign --secret secret.seed --message message.txt
-```
-
-Choose a different signature output path with `--signature`:
-
-```sh
-ml-dsa-87-pq-sign sign --secret secret.seed --message message.txt --signature release.sig
+ml-dsa-87-pq-sign sign --secret secret.seed --message message.txt --signature message.sig
 ```
 
 Verify the signature against the public key and the exact message bytes:
 
 ```sh
-ml-dsa-87-pq-sign verify --public public.key --message message.txt --signature release.sig
+ml-dsa-87-pq-sign verify --public public.key --message message.txt --signature message.sig
 ```
-
-A successful check prints `Signature is valid.`; an invalid signature or mismatched message returns a non-zero exit status.
 
 ## File formats and handling
 
