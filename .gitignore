@@ -3,4 +3,7 @@
 public.key
 secret.seed
 message.sig
+message.txt
+message.txt.sig
 test-doc.txt
+test-doc.txt.sig
