@@ -13,33 +13,31 @@ struct Cli {
     command: Command,
 }
 
-
-
 #[derive(Subcommand)]
 enum Command {
-    /// Generate a signing seed and its corresponding public key.
+    /// Generate a signing seed and its corresponding public key
     GenerateKeypair {
-        #[arg(long, default_value = "secret.seed")]
+        #[arg(long, short, default_value = "secret.seed")]
         secret: PathBuf,
-        #[arg(long, default_value = "public.key")]
+        #[arg(long, short, default_value = "public.key")]
         public: PathBuf,
     },
-    /// Sign a message file.
+    /// Sign a message file
     Sign {
-        #[arg(long)]
+        #[arg(long, default_value = "secret.seed")]
         secret: PathBuf,
-        #[arg(long)]
+        #[arg(long, short)]
         message: PathBuf,
         #[arg(long, default_value = "message.sig")]
         signature: PathBuf,
     },
-    /// Verify a signature against a message file.
+    /// Verify a signature against a message file
     Verify {
-        #[arg(long)]
+        #[arg(long, short, default_value = "public.key")]
         public: PathBuf,
-        #[arg(long)]
+        #[arg(long, short)]
         message: PathBuf,
-        #[arg(long)]
+        #[arg(long, short)]
         signature: PathBuf,
     },
 }
