@@ -22,6 +22,8 @@ ml-dsa-87-cli sign --secret secret.age --message message.txt --signature message
 ml-dsa-87-cli verify --public public.key --message message.txt --signature message.sig
 ```
 
+You can use `cargo run --release --` or `cargo run --` instead of `ml-dsa-87-cli`.
+
 ## File formats and handling
 
 - `secret.age`: the 32-byte ML-DSA-87 signing seed, encrypted with `age` by password.
