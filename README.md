@@ -2,30 +2,25 @@
 
 Lightweight command-line utility to generate ML-DSA-87 keys, sign files, and verify signatures.
 
-## Usage
+## Installing
 
-Build:
+Installing:
 
 ```sh
+git clone https://github.com/dorian-73/ml-dsa-87-cli
+cd ml-dsa-87-cli
+
 cargo build --release
-cargo test
+cargo test # optional
+
+cargo install --path .
 ```
 
-Generate a keypair (defaults: `secret.age` and `public.key` in the current directory):
+## Usage
 
 ```sh
 ml-dsa-87-cli generate-keypair
-```
-
-Sign a message file using the seed:
-
-```sh
 ml-dsa-87-cli sign --secret secret.age --message message.txt --signature message.sig
-```
-
-Verify the signature against the public key and the exact message bytes:
-
-```sh
 ml-dsa-87-cli verify --public public.key --message message.txt --signature message.sig
 ```
 
