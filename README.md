@@ -9,7 +9,7 @@ git clone https://github.com/dorian-73/ml-dsa-87-cli
 cd ml-dsa-87-cli
 
 cargo build --release
-cargo test # optional
+cargo test --release # optional
 
 cargo install --path .
 ```
