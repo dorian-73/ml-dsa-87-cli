@@ -11,7 +11,7 @@ cargo build --release
 cargo test
 ```
 
-Generate a keypair (defaults: `secret.seed` and `public.key` in the current directory):
+Generate a keypair (defaults: `secret.age` and `public.key` in the current directory):
 
 ```sh
 ml-dsa-87-cli generate-keypair
@@ -20,7 +20,7 @@ ml-dsa-87-cli generate-keypair
 Sign a message file using the seed:
 
 ```sh
-ml-dsa-87-cli sign --secret secret.seed --message message.txt --signature message.sig
+ml-dsa-87-cli sign --secret secret.age --message message.txt --signature message.sig
 ```
 
 Verify the signature against the public key and the exact message bytes:
@@ -31,12 +31,10 @@ ml-dsa-87-cli verify --public public.key --message message.txt --signature messa
 
 ## File formats and handling
 
-- `secret.seed`: the 32-byte ML-DSA-87 signing seed, stored as raw binary. This is sensitive key material; keep it private and make a secure backup.
+- `secret.age`: the 32-byte ML-DSA-87 signing seed, encrypted with `age` by password.
 - `public.key`: the encoded ML-DSA-87 public key, stored as raw binary.
 - `*.sig`: the encoded ML-DSA-87 signature, stored as raw binary.
 - The message is signed and verified as-is, byte for byte; the tool does not normalize text or append a newline.
-
-Do not share the seed. Protect it with appropriate filesystem permissions and use a trusted channel to distribute the public key. Output files are written to the paths provided; do not point them at valuable existing files.
 
 ## Security status
 
