@@ -13,14 +13,12 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Generate a signing seed and its corresponding public key
     GenerateKeypair {
         #[arg(long, short, default_value = "secret.age")]
         secret: PathBuf,
         #[arg(long, short, default_value = "public.key")]
         public: PathBuf,
     },
-    /// Sign a message  file,
     Sign {
         #[arg(long, default_value = "secret.age")]
         secret: PathBuf,
@@ -29,7 +27,6 @@ enum Command {
         #[arg(long)]
         signature: Option<PathBuf>,
     },
-    /// Verify a signature against a message file
     Verify {
         #[arg(long, short, default_value = "public.key")]
         public: PathBuf,
