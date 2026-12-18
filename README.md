@@ -4,8 +4,6 @@ Lightweight command-line utility to generate ML-DSA-87 keys, sign files, and ver
 
 ## Installing
 
-Installing:
-
 ```sh
 git clone https://github.com/dorian-73/ml-dsa-87-cli
 cd ml-dsa-87-cli
