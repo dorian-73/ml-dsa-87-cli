@@ -28,8 +28,8 @@ enum Command {
         secret: PathBuf,
         #[arg(long, short)]
         message: PathBuf,
-        #[arg(long, default_value = "message.sig")]
-        signature: PathBuf,
+        #[arg(long)]
+        signature: Option<PathBuf>,
     },
     /// Verify a signature against a message file
     Verify {
@@ -38,8 +38,19 @@ enum Command {
         #[arg(long, short)]
         message: PathBuf,
         #[arg(long, short)]
-        signature: PathBuf,
+        signature: Option<PathBuf>,
     },
+}
+
+fn calc_signature_path(signature_path: Option<PathBuf>, message_path: PathBuf) -> PathBuf {
+    match signature_path {
+        Some(value) => value,
+        None => {
+            let mut path = message_path;
+            path.add_extension("sig");
+            return path;
+        }
+    }
 }
 
 fn main() -> Result<()> {
@@ -63,8 +74,10 @@ fn main() -> Result<()> {
         Command::Sign {
             secret,
             message,
-            signature,
+            signature: signature_path,
         } => {
+            let signature = calc_signature_path(signature_path, message.clone());
+
             let secret_bytes =
                 fs::read(&secret).with_context(|| format!("reading '{}'", secret.display()))?;
             let seed = Seed::try_from(secret_bytes.as_slice())
@@ -87,6 +100,8 @@ fn main() -> Result<()> {
             message,
             signature,
         } => {
+            let signature = calc_signature_path(signature, message.clone());
+
             let public_bytes =
                 fs::read(&public).with_context(|| format!("reading '{}'", public.display()))?;
             let encoded_public = EncodedVerifyingKey::<MlDsa87>::try_from(public_bytes.as_slice())
