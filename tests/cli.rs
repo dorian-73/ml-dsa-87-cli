@@ -32,6 +32,8 @@ impl Drop for TestDir {
     }
 }
 
+const PROGRAM: &'static str = env!("CARGO_BIN_EXE_ml-dsa-87-cli");
+
 #[test]
 fn generate_sign_and_verify_round_trip() {
     let dir = TestDir::new();
@@ -40,7 +42,7 @@ fn generate_sign_and_verify_round_trip() {
     let message = dir.0.join("message.bin");
     let signature = dir.0.join("message.sig");
 
-    let generated = Command::new(env!("CARGO_BIN_EXE_ml-dsa-87-pq-sign"))
+    let generated = Command::new(PROGRAM)
         .args([
             "generate-keypair",
             "--secret",
@@ -59,7 +61,7 @@ fn generate_sign_and_verify_round_trip() {
     assert!(fs::metadata(&public).unwrap().len() > 0);
 
     fs::write(&message, b"binary-safe message\0with bytes\n").unwrap();
-    let signed = Command::new(env!("CARGO_BIN_EXE_ml-dsa-87-pq-sign"))
+    let signed = Command::new(PROGRAM)
         .args([
             "sign",
             "--secret",
@@ -78,7 +80,7 @@ fn generate_sign_and_verify_round_trip() {
     );
     assert!(fs::metadata(&signature).unwrap().len() > 0);
 
-    let verified = Command::new(env!("CARGO_BIN_EXE_ml-dsa-87-pq-sign"))
+    let verified = Command::new(PROGRAM)
         .args([
             "verify",
             "--public",
@@ -98,7 +100,7 @@ fn generate_sign_and_verify_round_trip() {
     assert!(String::from_utf8_lossy(&verified.stdout).contains("Signature is valid."));
 
     fs::write(&message, b"altered message").unwrap();
-    let rejected = Command::new(env!("CARGO_BIN_EXE_ml-dsa-87-pq-sign"))
+    let rejected = Command::new(PROGRAM)
         .args([
             "verify",
             "--public",
@@ -121,7 +123,7 @@ fn sign_rejects_seed_with_wrong_length() {
     fs::write(&secret, b"too short").unwrap();
     fs::write(&message, b"message").unwrap();
 
-    let output = Command::new(env!("CARGO_BIN_EXE_ml-dsa-87-pq-sign"))
+    let output = Command::new(PROGRAM)
         .args([
             "sign",
             "--secret",
