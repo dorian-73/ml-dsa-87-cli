@@ -249,7 +249,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "ml-dsa-87-pq-sign"
+name = "ml-dsa-87-cli"
 version = "0.1.0"
 dependencies = [
  "anyhow",

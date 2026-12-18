@@ -1,11 +1,11 @@
 [package]
-name = "ml-dsa-87-pq-sign"
+name = "ml-dsa-87-cli"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "A lightweight command-line tool for signing and verifying files with ML-DSA-87."
 license = "GPL-3.0-or-later"
-repository = "https://github.com/dorian-73/ml-dsa-87-pq-sign-cli"
+repository = "https://github.com/dorian-73/ml-dsa-87-cli"
 readme = "README.md"
 keywords = ["ml-dsa", "post-quantum", "cryptography", "digital-signature", "cli"]
 categories = ["command-line-utilities", "cryptography"]
