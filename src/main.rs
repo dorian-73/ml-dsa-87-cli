@@ -1,10 +1,16 @@
-use anyhow::{Context, Result, anyhow, bail};
+use age::secrecy::SecretString;
+use anyhow::{Context, Ok, Result, anyhow, bail};
 use clap::{Parser, Subcommand};
 use ml_dsa::{
     EncodedVerifyingKey, Generate, KeyExport, Keypair, MlDsa87, Seed, Signature, Signer,
     SigningKey, Verifier, VerifyingKey,
 };
-use std::{fs, path::PathBuf};
+use std::{
+    fs,
+    io::{self, Read, Write},
+    iter,
+    path::PathBuf,
+};
 
 #[derive(Parser)]
 #[command(name = "ml-dsa-87-cli", about = "Minimal ML-DSA-87 CLI")]
@@ -17,14 +23,14 @@ struct Cli {
 enum Command {
     /// Generate a signing seed and its corresponding public key
     GenerateKeypair {
-        #[arg(long, short, default_value = "secret.seed")]
+        #[arg(long, short, default_value = "secret.age")]
         secret: PathBuf,
         #[arg(long, short, default_value = "public.key")]
         public: PathBuf,
     },
-    /// Sign a message file
+    /// Sign a message  file,
     Sign {
-        #[arg(long, default_value = "secret.seed")]
+        #[arg(long, default_value = "secret.age")]
         secret: PathBuf,
         #[arg(long, short)]
         message: PathBuf,
@@ -53,6 +59,29 @@ fn calc_signature_path(signature_path: Option<PathBuf>, message_path: PathBuf) -
     }
 }
 
+fn prompt_encryption_password() -> io::Result<String> {
+    for _ in 0..3 {
+        let pass = rpassword::prompt_password("Password for symmetric encryption on secret key: ")?;
+        let confirm = rpassword::prompt_password("Confirm: ")?;
+
+        if pass != confirm {
+            println!("Passwords do not match. Try again.");
+            continue;
+        } else {
+            return io::Result::Ok(pass);
+        }
+    }
+
+    return Err(io::Error::new(
+        io::ErrorKind::Other,
+        "too much password input attempts",
+    ));
+}
+
+fn prompt_decryption_password() -> io::Result<String> {
+    return rpassword::prompt_password("Password for secret key decryption: ");
+}
+
 fn main() -> Result<()> {
     match Cli::parse().command {
         Command::GenerateKeypair {
@@ -62,8 +91,22 @@ fn main() -> Result<()> {
             let signing_key = SigningKey::<MlDsa87>::generate();
             let verifying_key = signing_key.verifying_key();
 
-            fs::write(&secret_path, signing_key.to_bytes().as_slice())
-                .with_context(|| format!("writing '{}'", secret_path.display()))?;
+            let password = prompt_encryption_password().context("requesting password")?;
+            let encryptor = age::Encryptor::with_user_passphrase(SecretString::from(password));
+            let mut writer = encryptor
+                .wrap_output(Vec::new())
+                .context("creating encryptor")?;
+            writer
+                .write_all(signing_key.to_bytes().as_slice())
+                .context("writing secret to encryptor")?;
+
+            fs::write(
+                &secret_path,
+                writer.finish().context("finishing encryption")?,
+            )
+            .context(format!("writing '{}'", secret_path.display()))?;
+            //fs::write(&secret_path, signing_key.to_bytes().as_slice())
+            //    .with_context(|| format!("writing '{}'", secret_path.display()))?;
             fs::write(&public_path, verifying_key.encode().as_slice())
                 .with_context(|| format!("writing '{}'", public_path.display()))?;
 
@@ -81,8 +124,23 @@ fn main() -> Result<()> {
         } => {
             let signature = calc_signature_path(signature_path, message_path.clone());
 
-            let secret_bytes = fs::read(&secret_path)
-                .with_context(|| format!("reading '{}'", secret_path.display()))?;
+            let secret_encrypted_bytes =
+                fs::read(&secret_path).context(format!("reading '{}'", secret_path.display()))?;
+            let password = prompt_decryption_password().context("requesting password")?;
+            let decryptor = age::Decryptor::new(secret_encrypted_bytes.as_slice())
+                .context("initializing decryptor")?;
+            let identity = age::scrypt::Identity::new(SecretString::from(password));
+            let mut reader = decryptor
+                .decrypt(iter::once(&identity as &dyn age::Identity))
+                .context("decryption")?;
+            let mut secret_bytes = Vec::new();
+            reader
+                .read_to_end(&mut secret_bytes)
+                .context("finishing decryption")?;
+
+            //let secret_bytes = fs::read(&secret_path)
+            //    .with_context(|| format!("reading '{}'", secret_path.display()))?;
+
             let seed = Seed::try_from(secret_bytes.as_slice())
                 .map_err(|_| anyhow!("secret seed must be exactly 32 bytes"))?;
             let signing_key = SigningKey::<MlDsa87>::from_seed(&seed);
